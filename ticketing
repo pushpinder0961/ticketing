@@ -1,0 +1,32 @@
+import { useState } from 'react';
+import { ethers } from 'ethers';
+import EventTicketingABI from './abis/EventTicketing.json';
+
+const CONTRACT_ADDRESS = "0xYourDeployedContractAddress";
+
+function TicketBuyer() {
+  const [status, setStatus] = useState("");
+
+  const buyTicket = async () => {
+    try {
+      const provider = new ethers.BrowserProvider(window.ethereum);
+      const signer = await provider.getSigner();
+      const contract = new ethers.Contract(CONTRACT_ADDRESS, EventTicketingABI, signer);
+
+      const tx = await contract.buyTicket({ value: ethers.parseEther("0.05") }); // Adjust ticket price
+      await tx.wait();
+
+      setStatus("Ticket purchased successfully!");
+    } catch (err) {
+      console.error(err);
+      setStatus("Error buying ticket.");
+    }
+  };
+
+  return (
+    <div>
+      <button onClick={buyTicket}>Buy Ticket</button>
+      <p>{status}</p>
+    </div>
+  );
+}
